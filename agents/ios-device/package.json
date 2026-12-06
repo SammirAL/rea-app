@@ -1,0 +1,33 @@
+{
+  "name": "rea-ios-device",
+  "version": "0.1.0",
+  "description": "Read-only MCP server that lets an agent inspect connected iOS devices (usbmuxd + pymobiledevice3).",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "rea-ios-device": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "bridge/rea_ios_bridge.py"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:python": "python3 -I -m unittest discover -s test -p 'test_*.py'",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
+  }
+}
