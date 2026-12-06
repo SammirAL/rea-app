@@ -615,7 +615,9 @@ def classify(exc: BaseException) -> BridgeError:
 
 
 def emit(payload: dict[str, Any]) -> None:
-    sys.stdout.write(json.dumps(payload, ensure_ascii=False))
+    # ASCII-only JSON: a Windows pipe defaults to cp1252, and app names can
+    # carry characters such as U+200E (seen on a real device, 06/12/2026).
+    sys.stdout.write(json.dumps(payload, ensure_ascii=True))
     sys.stdout.write("\n")
     sys.stdout.flush()
 

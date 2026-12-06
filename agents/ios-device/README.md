@@ -58,7 +58,7 @@ Errors come back as `{ error: { code, message }, hint }` with codes such as
 
 ## Requirements
 
-- Node.js 22.18+ and Python 3.10+.
+- Node.js 22.18+ and Python 3.11+.
 - `pip install pymobiledevice3`
 - Windows: Apple Devices (Microsoft Store) or iTunes, for the Apple Mobile
   Device Service. Linux: `usbmuxd`. macOS: nothing extra.

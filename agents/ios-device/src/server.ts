@@ -19,7 +19,7 @@ export type BridgeRunner = (
 const HINTS: Record<string, string> = {
   ENGINE_MISSING: "Run: pip install pymobiledevice3",
   PYTHON_MISSING:
-    "Install Python 3.10+ or set REA_IOS_PYTHON to the interpreter path.",
+    "Install Python 3.11+ or set REA_IOS_PYTHON to the interpreter path.",
   USBMUX_UNAVAILABLE:
     "On Windows, install Apple Devices (Microsoft Store) or iTunes so the Apple Mobile Device Service runs. On Linux, start usbmuxd.",
   NO_DEVICE:

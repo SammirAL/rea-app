@@ -147,8 +147,10 @@ export function runBridge(
       resolve(result);
     };
 
-    // -I: isolated mode, so nothing from the working directory shadows stdlib modules.
-    const child = spawn(python, ["-I", script, ...args], {
+    // -E -P (Python 3.11+): ignore PYTHON* variables and keep the working
+    // directory out of sys.path. Not -I: it also drops the user site-packages,
+    // where `pip install --user pymobiledevice3` lives (seen on Windows).
+    const child = spawn(python, ["-E", "-P", script, ...args], {
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
       env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
