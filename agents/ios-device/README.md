@@ -1,10 +1,12 @@
 # rea-ios-device
 
-Read-only MCP server that lets an AI agent inspect iPhones and iPads connected
-to your computer. It is the first step of an open, agent-driven alternative to
-desktop iOS managers such as 3uTools.
+MCP server that lets an AI agent inspect and manage iPhones and iPads connected
+to your computer: an open, agent-driven alternative to desktop iOS managers such
+as 3uTools, rebuilt on open-source protocol implementations.
 
-It never writes to the device and never starts pairing on its own.
+Read tools never change the device. Write tools are annotated as destructive
+and refuse to run unless the call carries `confirm: true` (checked by both the
+MCP schema and the Python bridge). The server never starts pairing on its own.
 
 ## How it works
 
@@ -19,14 +21,36 @@ Agent (Claude Code, Cursor…) ──MCP stdio──► rea-ios-device (Node/Typ
                           usbmuxd on Linux/macOS → lockdownd → device services
 ```
 
-| Tool               | Device service                            |
-| ------------------ | ----------------------------------------- |
-| `ios_list_devices` | usbmuxd device list                       |
-| `ios_device_info`  | lockdownd `GetValue`                      |
-| `ios_battery`      | `com.apple.mobile.diagnostics_relay`      |
-| `ios_storage`      | lockdownd `com.apple.disk_usage` domain   |
-| `ios_list_apps`    | `com.apple.mobile.installation_proxy`     |
-| `ios_syslog`       | `com.apple.syslog_relay` (bounded window) |
+Read-only:
+
+| Tool                     | Device service                            |
+| ------------------------ | ----------------------------------------- |
+| `ios_list_devices`       | usbmuxd device list                       |
+| `ios_device_info`        | lockdownd `GetValue`                      |
+| `ios_battery`            | `com.apple.mobile.diagnostics_relay`      |
+| `ios_storage`            | lockdownd `com.apple.disk_usage` domain   |
+| `ios_list_apps`          | `com.apple.mobile.installation_proxy`     |
+| `ios_syslog`             | `com.apple.syslog_relay` (bounded window) |
+| `ios_profiles`           | `mobile.MCInstall`, `misagent`            |
+| `ios_files_list`         | `com.apple.afc`, `mobile.house_arrest`    |
+| `ios_files_pull`         | AFC / house_arrest → local folder         |
+| `ios_screenshot`         | `screenshotr` (developer disk image)      |
+| `ios_app_icon`           | `springboardservices` (icon or wallpaper) |
+| `ios_crash_reports`      | `crashreportcopymobile`                   |
+| `ios_crash_reports_pull` | `crashreportcopymobile` → local folder    |
+
+Change the device (`confirm: true` required):
+
+| Tool                  | Effect                                     |
+| --------------------- | ------------------------------------------ |
+| `ios_files_push`      | upload to media partition or app container |
+| `ios_files_delete`    | delete a file or folder                    |
+| `ios_app_install`     | install or upgrade a signed IPA / ipcc     |
+| `ios_app_uninstall`   | uninstall an app and its data              |
+| `ios_profile_install` | send a `.mobileconfig`                     |
+| `ios_profile_remove`  | remove a configuration profile             |
+| `ios_set_name`        | rename the device                          |
+| `ios_power`           | restart, shut down, or reboot to recovery  |
 
 Errors come back as `{ error: { code, message }, hint }` with codes such as
 `USBMUX_UNAVAILABLE`, `NO_DEVICE`, `NOT_PAIRED`, `DEVICE_LOCKED`,
@@ -75,14 +99,11 @@ on a machine with an iPhone connected.
 
 ## Roadmap
 
-1. Read-only inventory (this package).
-2. Files (AFC, app containers), app install/uninstall, screenshots.
-3. Backups (mobilebackup2) and reading contacts/messages/notes from them.
-4. iOS 17+ tunnel tools: simulated location, process list.
-5. Firmware restore through idevicerestore, behind explicit confirmation.
+See [docs/3utools-parity.fr.md](docs/3utools-parity.fr.md) for the full
+3uTools feature map. Next: backups (mobilebackup2) and contacts/messages from
+them, iOS 17+ tunnel tools (location, processes), developer mode, recovery
+exit, firmware restore behind a stronger confirmation, IPA signing with your
+own certificate.
 
-Write operations will be separate tools marked `destructiveHint` and will
-require an explicit confirmation argument.
-
-Out of scope: Activation Lock or iCloud bypass, and redistributing Apple or
-third-party binaries.
+Out of scope: Activation Lock or setup bypass, AppSync, private App Store
+protocols, and loading or redistributing 3uTools or Apple binaries.

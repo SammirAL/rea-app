@@ -1,7 +1,7 @@
 {
   "name": "rea-ios-device",
-  "version": "0.1.0",
-  "description": "Read-only MCP server that lets an agent inspect connected iOS devices (usbmuxd + pymobiledevice3).",
+  "version": "0.2.0",
+  "description": "MCP server that lets an agent inspect and manage connected iOS devices (usbmuxd + pymobiledevice3).",
   "license": "MIT",
   "private": true,
   "type": "module",
